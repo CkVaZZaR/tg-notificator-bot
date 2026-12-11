@@ -39,6 +39,11 @@ class PingCb(CallbackData, prefix="s"):
     v: int  # >0 — отложить на v минут, 0 — готово, -1 — выбрать время
 
 
+class AdminCb(CallbackData, prefix="admin"):
+    a: str
+    id: int = 0
+
+
 def btn(text: str, cb: CallbackData) -> InlineKeyboardButton:
     return InlineKeyboardButton(text=text, callback_data=cb.pack())
 
@@ -256,3 +261,14 @@ def list_view(items: list[Reminder], now: datetime) -> tuple[str, InlineKeyboard
         label = f"{mark}{fmt_short(rem.sort_key(), now)} · {rem.text}"
         rows.append([btn(label[:60], CardCb(a="open", id=rem.id))])
     return f"📋 Напоминания ({len(items)}):", kb(rows)
+
+
+def admin_view(owner_id: int, users: list[int], status: str = "") -> tuple[str, InlineKeyboardMarkup]:
+    lines = ["<b>Управление доступом</b>", f"Владелец: <code>{owner_id}</code>"]
+    if users:
+        lines += ["", "Пользователи:", *(f"• <code>{user_id}</code>" for user_id in users)]
+    if status:
+        lines += ["", status]
+    rows = [[btn("➕ Добавить пользователя", AdminCb(a="add"))]]
+    rows += [[btn(f"Закрыть доступ для {user_id}", AdminCb(a="remove", id=user_id))] for user_id in users]
+    return "\n".join(lines), kb(rows)

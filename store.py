@@ -17,6 +17,13 @@ REPEATS = {
 }
 
 
+def write_json(path: Path, payload: dict | list) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, path)  # заменяем файл целиком
+
+
 @dataclass
 class Reminder:
     id: int
@@ -105,10 +112,7 @@ class Store:
             return data
 
         payload = {"next_id": self.next_id, "reminders": [encode(r) for r in self.items.values()]}
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(tmp, self.path)  # атомарно: при сбое питания останется старая или новая версия
+        write_json(self.path, payload)
 
     def add(self, text: str, at: datetime, now: datetime) -> Reminder:
         rem = Reminder(id=self.next_id, text=text, at=at, before=list(self.default_before))

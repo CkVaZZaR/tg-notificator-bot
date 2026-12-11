@@ -1,4 +1,16 @@
 config.env
+config.env.*
+config.*.env
+!config.env.example
+.env
+.env.*
+!.env.example
 venv/
+.venv/
 data/
+reminders.json
+reminders.tmp
+users.json
+users.tmp
 __pycache__/
+.session-notes.md
